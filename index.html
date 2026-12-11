@@ -343,17 +343,8 @@ function render(scene, t, cols, rows, hearts, ratio, angOffset) {
   }
 
   // надпись под букетом
-  const msg = Array.from(MESSAGE);
-  const mrow = Math.min(rows - 2, Math.floor(yoff + 2 + 1.5 * scale + 2));
-  const start = Math.max(0, Math.floor((cols - msg.length) / 2));
-  const shift = Math.floor(t * 6);
-  msg.forEach((ch, i) => {
-    if (start + i < cols) {
-      chars[mrow * cols + start + i] = ch;
-      colors[mrow * cols + start + i] = MSG_COLORS[(i + shift) % MSG_COLORS.length];
-    }
-  });
-  return { chars, colors };
+  const mrow = Math.min(rows - 2, Math.floor(yoff + 2 + 1.5 * scale + 4));
+  return { chars, colors, msgRow: mrow, shift: Math.floor(t * 6) };
 }
 /*CORE_END*/
 
@@ -389,7 +380,8 @@ function layout() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const portrait = H > W;
   // ширина ячейки: на телефоне ~46 колонок, на широком экране ~92 строки по высоте
-  const targetCw = portrait ? W / 92 : H / 92;
+  const portraitCols = Math.min(130, Math.max(70, Math.round(W * dpr / 10)));
+  const targetCw = portrait ? W / portraitCols : H / 110;
   fontPx = targetCw / 0.6;
   ctx.font = fontPx + "px " + FONT;
   const measured = ctx.measureText("M").width || targetCw;
@@ -418,6 +410,17 @@ function draw(frame) {
       ctx.fillText(ch, offX + (c + 0.5) * cw, offY + (r + 0.5) * chh);
     }
   }
+  // надпись крупным шрифтом, отдельно от сетки
+  const msg = Array.from(MESSAGE);
+  const mp = Math.max(16, Math.min(W * 0.075, 36));
+  const gap = mp * 0.75;
+  const x0 = W / 2 - (msg.length - 1) * gap / 2;
+  const y = offY + (frame.msgRow + 0.5) * chh;
+  ctx.font = mp + "px " + FONT;
+  msg.forEach((ch, i) => {
+    ctx.fillStyle = XTERM[MSG_COLORS[(i + frame.shift) % MSG_COLORS.length]];
+    ctx.fillText(ch, x0 + i * gap, y);
+  });
 }
 
 /* ---------- управление пальцем / мышью ---------- */
