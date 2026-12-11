@@ -389,7 +389,7 @@ function layout() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const portrait = H > W;
   // ширина ячейки: на телефоне ~46 колонок, на широком экране ~92 строки по высоте
-  const targetCw = portrait ? W / 46 : H / 92;
+  const targetCw = portrait ? W / 92 : H / 92;
   fontPx = targetCw / 0.6;
   ctx.font = fontPx + "px " + FONT;
   const measured = ctx.measureText("M").width || targetCw;
